@@ -1,68 +1,75 @@
-# Prerequisites
-*.d
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
 
-# Precompiled Headers
-*.gch
-*.pch
+LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-# Linker files
-*.ilk
 
-# Debugger Files
-*.pdb
+const int sensorPin = A0;
+const int redLED = 9;
+const int greenLED = 12;
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
+const int threshold = 400;
 
-# Fortran module files
-*.mod
-*.smod
+#define DEMO_MODE 0
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+int demoAirValue = 300;
 
-# Executables
-*.exe
-*.out
-*.app
+void setup()
+{
+  Serial.begin(9600);
 
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
+  lcd.init();
+  lcd.backlight();
 
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
+  pinMode(redLED, OUTPUT);
+  pinMode(greenLED, OUTPUT);
 
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
+  digitalWrite(redLED, LOW);
+  digitalWrite(greenLED, LOW);
 
-# vcpkg
-vcpkg_installed/
+  lcd.setCursor(0, 0);
+  lcd.print("Sewer Gas");
+  lcd.setCursor(0, 1);
+  lcd.print("Monitoring...");
+  delay(2000);
+  lcd.clear();
+}
 
-# debug information files
-*.dwo
+void loop()
+{
+  int airValue;
 
-# test output & cache
-Testing/
-.cache/
+#if DEMO_MODE == 1
+  airValue = demoAirValue;
+#else
+  airValue = analogRead(sensorPin);
+#endif
+
+  Serial.print("Air Quality Value: ");
+  Serial.println(airValue);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Air Value: ");
+  lcd.print(airValue);
+  lcd.print("   ");
+
+  if (airValue >= threshold)
+  {
+    digitalWrite(greenLED, LOW);
+    digitalWrite(redLED, HIGH);
+
+    lcd.setCursor(0, 1);
+    lcd.print("GAS ALERT!     ");
+  }
+  else
+  {
+    digitalWrite(redLED, LOW);
+    digitalWrite(greenLED, HIGH);
+
+    lcd.setCursor(0, 1);
+    lcd.print("Status: NORMAL ");
+  }
+
+  delay(500);
+}
